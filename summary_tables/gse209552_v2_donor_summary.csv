@@ -1,0 +1,16 @@
+donor_id,grp,tissue_source,n_libraries,libraries,regions,n_cells
+HuCTL_NBB501,sham,postmortem_autopsy_NBB,2,TBI_HuBrainCTL_Nuclei501F_F;TBI_HuBrainCTL_Nuclei501T_T,Frontal_Cortex;Temporal_Cortex,3828
+HuCTL_NBB502,sham,postmortem_autopsy_NBB,1,TBI_HuBrainCTL_Nuclei502T_T,Temporal_Cortex,2325
+HuCTL_NBB529,sham,postmortem_autopsy_NBB,2,TBI_HuBrainCTL_Nuclei529F_F;TBI_HuBrainCTL_Nuclei529T_T,Frontal_Cortex;Temporal_Cortex,4320
+HuTBI_nr1,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr1_LT,Temporal_Cortex,355
+HuTBI_nr10,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr10_LT,Temporal_Cortex,923
+HuTBI_nr11,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr11_LFP,Frontal_Cortex,684
+HuTBI_nr16,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr16_RT,Temporal_Cortex,853
+HuTBI_nr19,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr19_RF,Frontal_Cortex,872
+HuTBI_nr2,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr2_LF,Frontal_Cortex,1659
+HuTBI_nr20,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr20_RF,Frontal_Cortex,1070
+HuTBI_nr21,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr21_RF,Frontal_Cortex,1103
+HuTBI_nr3,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr3_RF,Frontal_Cortex,3670
+HuTBI_nr6,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr6_RT,Temporal_Cortex,1210
+HuTBI_nr7,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr7_LT,Temporal_Cortex,957
+HuTBI_nr8,injury,acute_neurosurgical_biopsy,1,MJ_TBI_nr8_RT,Temporal_Cortex,412

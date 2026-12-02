@@ -1,54 +1,67 @@
-# TBI-GF: Disease-Adapted Single-Cell Foundation Modeling for Traumatic Brain Injury
+# NeuroInjury-FM: Count-Calibrated Foundation Modeling Maps Glial Niche Remodeling Across Mouse and Human Brain Trauma
 
-Official analysis, multi-task fine-tuning, out-of-distribution (CS-OOD) benchmarking, white-box self-attention gene regulatory network (GRN) extraction, *in silico* perturbation (ISP) desaturation, single-nucleus dropout calibration, and figure reproduction repository for:
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 
-> **Disease-Adapted Single-Cell Foundation Modeling Resolves Cross-Species Glial Pathology, Chronic Temporal Persistence, and Effector Hub Perturbations in Traumatic Brain Injury**
-> Jiangtao Sheng\*, Xueer Liu, Runmin Lin, Xiaoxuan Chen, Kangsheng Li\*, Weiqiang Chen\*
-> Shantou University Medical College & First Affiliated Hospital of Shantou University Medical College
+Open-source Python package (`neuroinjury_fm`), multi-task Stage-1 Transformer fine-tuning scripts, zero-leakage multi-level out-of-distribution (OOD) benchmark pipelines, glial-purity-deconfounded 10x Visium spatial communication tools, and reproducible figure generation code accompanying:
 
----
-
-## Overview
-
-**TBI-GF** adapts the 12-layer human-pretrained `Geneformer-V2-104M` Transformer backbone (`d_model = 768`, 12 attention heads, 4,096-token rank-value context window) to **536,619 singlet mouse traumatic brain injury (TBI) nuclei** across four cohorts (`GSE269748`, `GSE277487`, `GSE271769`, `GSE290150`) via 1:1 mouse-to-human Ensembl orthology (`16,320` matched tokens), and evaluates generalization and mechanism across **759,749 total mouse and human nuclei**:
-
-1. **Multi-Task TBI-GF (`run2`)**: Freezes lower syntactic layers (`0–1`) and fine-tunes upper semantic layers (`2–11`) with dual classification heads (14-lineage identity: `97.67%` held-out test accuracy; binary injury state: `98.58%` accuracy on `n = 53,674` test nuclei).
-2. **Exam 1 — Temporal Extrapolation & Classical Baseline Benchmark**: `TBI-GF-le7d` trained strictly on `<= 7d` nuclei (`n = 365,295`) extrapolates zero-shot to unseen Day 28 (`GSE271769`, AUROC `0.9654`; microglia `0.9869`, `+0.3509` AUROC over 5 classical HVG/PCA/Harmony/GBDT/module baselines) and chronic 6-month (`GSE269748`, embedding AUROC `0.8966`; major glia `0.9148`) brains with `1.0000` sample-level AUROC.
-3. **Exam 2 — Zero-Shot Mouse-to-Human Clinical Transfer**: Evaluated zero-shot on `24,241` human neurosurgical TBI frontal-cortex nuclei across 17 donors (`GSE209552`), achieving `93.93%` canonical cell-type accuracy, `1.0000` donor AUROC (`p = 3.23e-4`), and `0.9032` microglial embedding AUROC (`+0.3559` over classical baselines).
-4. **Exam 3 — Zero-Shot Cross-Disease AD Projection & Genetic *Trem2*-KO Rescue**: Generalizes zero-shot to human post-mortem AD entorhinal cortex (`GSE138852`, astrocyte AUROC `0.9220`) and mouse 5xFAD vs `Trem2-KO 5xFAD` brains (`GSE140511`), where genetic *Trem2* deletion rescues predicted microglial injury by `124.3%–126.1%` (`p = 3.71e-5`).
-5. **Two-Phase Softmax-Jacobian Desaturated *In Silico* Perturbation & Unseen *Tgfbr1*-cKO Validation (`GSE333879`)**: Resolves softmax Jacobian attenuation (`P(1-P) -> 0`) to restore `31.7x` (*APOE*) and `51.1x` (*IL1B*) sensitivity, and validates *SPP1* (`z = +48.97`) and *APOE* (`z = +35.91`) zero-shot in an unseen Day 30 astrocytic *Tgfbr1*-cKO cohort (`GSE333879`, `35,047` nuclei; `5.6x` microglial and `8.1x` astrocytic paracrine exacerbation).
-6. **White-Box Self-Attention GRN & 24,515-Gene Nuclear Sparsity Calibration**: Extracts Layer 8–11 multi-head self-attention weights (`1.41x–3.19x` hub amplification onto `LPL–SPP1–IL1B–TREM2–APOE–HEXB`) and calibrates the `<0.85%` droplet snRNA-seq capture floor (`Spearman rho = 0.996`) of low-copy cell-cycle inhibitors (*Cdkn2a*, *Cdkn1a*).
+> **Count-calibrated foundation modeling maps glial niche remodeling across mouse and human brain trauma**  
+> Jiangtao Sheng\*, Xueer Liu, Runmin Lin, Xiaoxuan Chen, Kangsheng Li\*, Weiqiang Chen\*  
+> *Department of Microbiology and Immunology, Shantou University Medical College & Department of Neurosurgery, First Affiliated Hospital of Shantou University Medical College*
 
 ---
 
-## Repository Structure
+## Key Capabilities & Scientific Summary
 
-- `scripts/01_training_and_tokenization/`
-  - `train_tbi_gf_full_v2.py` — Multi-task bfloat16 SDPA fine-tuning of `TBI-GF (run2)` across 536,619 mouse TBI singlet nuclei
-  - `eval_test.py` — Held-out test evaluation (`n = 53,674` nuclei) and lineage-stratified calibration
-  - `train_exam1_temporal_le7d.py` — Exam 1 temporally restricted `<= 7d` training (`TBI-GF-le7d`) and zero-shot Day 28 / 6-month evaluation
-  - `tokenize_routeA_exam2_isp2.py` — 1:1 Ensembl ortholog rank-value tokenization for human clinical TBI (`GSE209552`) and unseen Day 30 `GSE333879`
-- `scripts/02_ood_exams_and_isp/`
-  - `kernel_routeA_exam2_isp2.py` — Exam 2 zero-shot human TBI migration and ISP Phase 2 execution on `GSE333879`
-  - `isp_p16_arm.py` — ISP Phase 1 single-gene deletion screen (`69,600` random-token null forward passes)
-  - `isp_phase2_nonsat_recompute.py` — Softmax-Jacobian desaturation (`0.5 < P_orig < 0.99`) and combinatorial hub perturbation recomputation
-  - `verify_routeA_consensus.py` — Five-trajectory consensus (`T1–T5`) and biological-replicate / clinical-donor aggregation
-  - `run_tier1_baselines.py` — Head-to-head benchmark against 5 classical single-cell baselines (`HVG2000+LogReg`, `HVG+GBDT`, `PCA50+MLP`, `Harmony_ZPCA50`, `DAM_SenMayo_Sig`)
-  - `run_tier1_attention_grn.py` — White-box Layer 8–11 and Layer 11 multi-head self-attention gene regulatory network extraction
-  - `run_tier1_exam3_ad.py` — Exam 3 zero-shot projection to human AD (`GSE138852`), mouse `Trem2-KO 5xFAD` (`GSE140511`), and AD microglial ISP
-- `scripts/03_dropout_calibration_R/`
-  - `sd01_probe_release.R` to `sd06c_diag_actb.R` — Genome-wide 24,515-gene single-nucleus abundance-dropout calibration, abundance-matched controls, and 107-gene SenMayo truncation / leave-one-out sensitivity battery (`R >= 4.3`, `Seurat v5`)
-- `scripts/04_figures/`
-  - `make_paper2_fm_figures.py` — Reproducible generation of Main Figures 1–6
-- `summary_tables/`
-  - `Supplementary_Tables_S1_to_S7.xlsx` and constituent machine-readable CSV summary tables (`Table S1A`–`Table S7G`)
+Pretrained single-cell foundation models (scFMs) represent transcriptomes as rank-ordered token sequences without conditioning on nuclear capture depth or disentangling procurement stress, causing calibration loss across sequencing chemistries, post-mortem human white matter, and low-abundance signaling receptors. **NeuroInjury-FM** resolves these barriers through a decoupled two-stage architecture evaluated across **803,537 single cells, single nuclei, and spatial transcriptomic spots** (`797,506` benchmark-evaluated profiles) from **115 independent mouse and human brains/donor pools** plus **3 pooled astrocytic CRISPR libraries (`GSE333879`)**:
+
+1. **Stage-1 Specialist Transformer Backbone (`104.3M` parameters)**: Fine-tunes layers `2–11` of `Geneformer-V2-104M` across **536,619 mouse singlet profiles** mapped via `16,320` 1:1 mouse–human Ensembl orthologs (`97.67%` 14-lineage and `98.58%` injury accuracy on held-out internal test singlets).
+2. **Stage-2 Modular Calibration & Dual-Axis Head (`neuroinjury_fm`, `<0.013%` trainable parameters)**:
+   - **Count-Residual Low-Rank Adapter**: Conditions representations on quadratic $\log_{10}\text{UMI}$ count residuals fitted strictly within each training split;
+   - **Class-Conditional Covariance Orthogonality ($\lambda_{\text{ortho}} = 0.25$)**: Penalizes within-class cross-covariance against immediate-early, NF-$\kappa$B, and agonal chaperone stress signatures;
+   - **Dual-Axis Glial Program Head**: Separates maladaptive **Axis 1 (Neurotoxic Pro-Inflammatory Response)** from adaptive **Axis 2 (Phagocytic Clearance Remodeling)**;
+   - **Non-Circular Latent-Gated Sub-Bag AMIL & Unsupervised OOD Prior-Anchored Gate**: Pools cell representations into calibrated animal/donor diagnostic probabilities with `0.0%` test-label leakage.
+3. **Zero-Leakage Benchmarks Against 17 Baselines (Including `Harmony`, `scVI`, and `scANVI`)**:
+   - **54-Mouse Animal-Grouped 5-Fold Cross-Validation**: `0.9758` animal / `0.9290` single-cell AUROC (`Brier = 0.0667`), outperforming `Harmony + MLP` (`0.9552` / `0.8168`), `scVI + MLP` (`0.7492` / `0.7744`), `scANVI` (`0.7199` / `0.7938`), and `Frozen GF-V2-104M` (`0.6299` / `0.6131`).
+   - **4-Cohort Cross-Chemistry Leave-One-Cohort-Out (LOGO)**: `0.8854` animal / `0.7232` single-cell AUROC with unsupervised OOD prior-anchored gating (`0.7742` / `0.6008` uncalibrated).
+   - **Zero-Shot Temporal Extrapolation (`<= 7d` Acute Training)**: `0.9214` single-cell AUROC on unseen subacute Day 28 (`GSE271769`, 6 mice) and `0.8465` on unseen chronic 6-month (`GSE269748`, 8 mice) brains (`1.0000` animal AUROC on both).
+   - **Zero-Shot Mouse-to-Human Transfer (`37` Clinical Donors/Pools)**: `1.0000` donor AUROC on acute surgical TBI (`GSE209552`, 15 unique donors), recovery of matched post-mortem CTE (`GSE155114`, 16 donors) from `0.2188` in count-uncalibrated rank models to `0.7188` (`0.7656` with agonal chaperone orthogonality and marginal calibration; `Brier = 0.1890`), and `1.0000` pool AUROC in AD (`GSE138852`, 6 pools).
+4. **Dual-Axis CRISPR Validation & Spatial Visium Niche Mapping**:
+   - In binomial UMI depth-matched (`2,369` median UMI) Day 30 hippocampal CA3 `AAV-PHP.eB-GFAP::SaCas9-sgTgfbr1` snRNA-seq (`GSE333879`, `35,047` nuclei), resolves `+29.11%` astrocytic paracrine ligand and `+25.64%` microglial phagocytic clearance shifts while overcoming the `92.80%` single-nucleus *Tgfbr1* token-dropout floor via continuous activation patching.
+   - Across `29` dual-lineage human trauma donors (`GSE209552` + `GSE155114`), identifies **5 BH-FDR-significant conserved paracrine axes** (`THBS4–CD47`, `CSF1–CSF1R`, `TGFB2–TGFBR1/2`, `GAS6–AXL`, `LAMB2–ITGA6/ITGB1`, $q = 0.0119\text{--}0.0142$).
+   - Across `24` mouse 10x Visium CytAssist brains (`GSE319409`, `101,984` spots), glial-purity-deconfounded bivariate Moran's $I_{XY}$ with `1,000` autocorrelation-preserving 2D toroidal shifts eliminates pan-parenchymal neuronal false positives (`0.0%` FPR vs. `80.0%` in un-deconfounded Hill mass-action scoring), unmasks perilesional `Bmp6–Acvr1/Bmpr2` ($Z_{\text{tor}} = +3.76, q_{\text{tor}} = 0.00108$), and quantifies a **1.30-fold expansion of global top-10% trauma hotspots** in TBI vs. Sham brains ($P = 0.00048$; top-5% `1.44`-fold, $P = 0.00031$).
 
 ---
 
-## System Requirements & License
+## Installation & 2-Second Quickstart Verification
 
-- **Operating system**: Platform-independent (Linux / Windows / macOS; GPU fine-tuning tested on Linux Ubuntu 22.04 with NVIDIA RTX 4090 24 GB VRAM, CUDA 12.1)
-- **Programming languages**: Python (`>= 3.10`) and R (`>= 4.3`)
-- **Dependencies**: Listed in `requirements.txt` plus `Geneformer` (`GF-V2-104M`) and R packages `Seurat (>= 5.0)`, `Matrix`, `scDblFinder`
-- **Data availability**: Public cohorts in NCBI GEO (`GSE269748`, `GSE277487`, `GSE271769`, `GSE290150`, `GSE209552`, `GSE138852`, `GSE140511`); in-house Day 30 mouse CCI & astrocytic *Tgfbr1*-cKO cohort in NCBI GEO under accession **`GSE333879`** (`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE333879`)
-- **License**: OSI-approved MIT License (no restrictions to use by academic or non-academic researchers)
+```bash
+git clone https://github.com/SJT503/tbi-geneformer-foundation-model.git
+cd tbi-geneformer-foundation-model
+pip install -e .
+
+# Run end-to-end verification of Stage-2 NeuroInjuryFM, OOD gating, and 2D toroidal spatial testing (~2 seconds on CPU):
+python examples/quickstart_demo.py
+```
+
+---
+
+## Repository Layout
+
+- `neuroinjury_fm/` — Installable Python package:
+  - `model.py`: `NeuroInjuryFM` Stage-2 architecture, `class_conditional_ortho_loss`, zero-leakage `fit_neuroinjury_fm_stage2` / `predict_neuroinjury_fm_stage2`, and unsupervised `ood_prior_anchored_gate`
+  - `spatial.py`: `ols_compositional_residualize`, hexagonal `bivariate_spatial_morans_i`, and `toroidal_shift_permutation_test`
+- `examples/quickstart_demo.py` — Self-contained CPU verification script (`< 2s` runtime)
+- `scripts/01_training_and_tokenization/` — Stage-1 `Geneformer-V2-104M` multi-task fine-tuning and 1:1 Ensembl ortholog rank-value tokenization
+- `scripts/02_ood_exams_and_isp/` — Stage-1 zero-shot temporal/cross-species evaluations, Layer 8–11 self-attention extraction, and token-deletion *in silico* perturbation
+- `scripts/03_dropout_calibration_R/` — Genome-wide 24,515-gene single-nucleus capture-sparsity calibration (`R >= 4.3`, `Seurat v5`)
+- `scripts/05_neuroinjury_fm_stage2_and_commsbio/` — Stage-2 `NeuroInjury-FM` zero-leakage benchmarks, `Harmony`/`scVI`/`scANVI` comparisons, 24-brain Visium spatial specificity analyses, and reproducible Main/Supplementary Figure scripts
+- `summary_tables/` — Machine-readable CSV benchmark, attribution, human conservation, and spatial summary tables
+
+---
+
+## Data Availability & License
+
+- **Public Cohorts (NCBI GEO)**: `GSE269748`, `GSE277487`, `GSE271769`, `GSE290150`, `GSE209552`, `GSE155114`, `GSE138852`, `GSE140511`, and `GSE319409`.
+- **In-House Day 30 Mouse Astrocytic *Tgfbr1*-cKO Cohort**: Publicly available in NCBI GEO under accession **`GSE333879`** (`https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE333879`).
+- **License**: Released under the OSI-approved **MIT License** (`LICENSE`).

@@ -1,0 +1,6 @@
+perturbation_mode_id,perturbation_mode_label,target_genes,cell_population,n_evaluated_nuclei,n_nonzero_shift_nuclei,pct_nonzero_shift,pct_zero_shift_sparsity_floor,mean_trajectory_shift,sd_trajectory_shift,sem_trajectory_shift
+Stage1_SingleGene_Tgfbr1_All_Astrocytes,Stage-1 Single-Gene Tgfbr1 Token Deletion (All 972 Singlet Astrocytes; 92.80% Zero-Shift),Tgfbr1,All_Singlet_Astrocytes,972,70,7.2,92.8,-0.0015,0.0057,0.0002
+Stage1_SingleGene_Tgfbr1_Captured_Astrocytes,Stage-1 Single-Gene Tgfbr1 Token Deletion (70 Tgfbr1+ Astrocytes; 7.20% Captured),Tgfbr1,Tgfbr1_Positive_Singlet_Astrocytes,70,70,100.0,0.0,-0.0214,0.0048,0.0006
+Stage1_MultiGene_Receptor_Module_Astrocytes,Stage-1 Multi-Gene Receptor Deletion (Tgfbr1/Tgfbr2/Smad3; 14.20% Captured),Tgfbr1;Tgfbr2;Smad3,All_Singlet_Astrocytes,972,138,14.2,85.8,-0.0036,0.0093,0.0003
+Stage2_Continuous_CountResidual_Patching_Astrocytes,Stage-2 Continuous Count-Residual Adapter Patching (All 972 Singlet Astrocytes),Continuous_CountResidual_Subspace_sgTgfbr1,All_Singlet_Astrocytes,972,972,100.0,0.0,-0.0091,0.0001,0.0
+Stage2_Continuous_CountResidual_Patching_All_Glia,Stage-2 Continuous Count-Residual Adapter Patching (All 3036 Singlet Glia),Continuous_CountResidual_Subspace_sgTgfbr1,All_Singlet_Glia_Astrocytes_Plus_Microglia,3036,3036,100.0,0.0,-0.0261,0.0007,0.0

@@ -1,0 +1,5 @@
+Astrocyte_Axis,Mean_Sham,Mean_CCI_Scr,Mean_CCI_TGFbetaR1_KO,PctChange_KO_vs_Scr,MWU_P_KO_vs_Scr
+HomeoB_Synaptic_Support_Score,2.7593,2.8805,2.9129,1.13,0.2396158585302638
+Pathological_Scar_Brake_Score,0.0978,0.1115,0.0931,-16.5,0.522997478346652
+Paracrine_Clearance_Ligand_Score,0.3856,0.3783,0.4885,29.11,0.00011187053818859578
+AntiPhago_Thbs4_Score,0.1725,0.13,0.1012,-22.13,0.9472465966949867
